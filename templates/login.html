@@ -1,29 +1,61 @@
 {% extends "base.html" %}
-{% block title %}Login - BBMS{% endblock %}
+{% block title %}Login — BBMS{% endblock %}
 {% block auth_content %}
-<div class="row justify-content-center align-items-center min-vh-100">
-    <div class="col-md-5">
-        <div class="card shadow login-card">
-            <div class="card-body p-5">
-                <div class="text-center mb-4">
-                    <i class="bi bi-droplet-fill text-danger display-4"></i>
-                    <h2 class="mt-2">Blood Bank MS</h2>
-                    <p class="text-muted">Admin Login</p>
-                </div>
-                <form method="POST" action="{{ url_for('login') }}">
-                    <div class="mb-3">
-                        <label class="form-label">Username</label>
-                        <input type="text" name="username" class="form-control" required placeholder="admin">
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Password</label>
-                        <input type="password" name="password" class="form-control" required placeholder="admin123">
-                    </div>
-                    <button type="submit" class="btn btn-danger w-100">Login</button>
-                </form>
-                <p class="text-center text-muted small mt-3">Default: admin / admin123</p>
-            </div>
+<nav class="auth-nav">
+    <a href="{{ url_for('login') }}" class="brand">
+        <div class="brand-icon"><i class="bi bi-droplet-half"></i></div>
+        <div>
+            <div class="brand-text">BBMS</div>
+            <div class="brand-sub">Blood Bank</div>
+        </div>
+    </a>
+    <span class="version-badge">v1.0 · Stable</span>
+</nav>
+
+<section class="auth-hero">
+    <div class="auth-hero-copy">
+        <div class="release-badge">
+            <span class="dot"></span>
+            v1.0.0 Stable Release is now out
+        </div>
+        <h1>
+            Manage Blood Stock<br>
+            <span class="gradient">Without the Friction.</span>
+        </h1>
+        <p>
+            BBMS tracks donors, inventory, hospitals, and requests — keeping your blood bank operations aligned in one dashboard.
+        </p>
+        <div class="auth-features">
+            <span class="auth-feature-chip"><i class="bi bi-droplet"></i> Inventory</span>
+            <span class="auth-feature-chip"><i class="bi bi-people"></i> Donors</span>
+            <span class="auth-feature-chip"><i class="bi bi-hospital"></i> Hospitals</span>
+            <span class="auth-feature-chip"><i class="bi bi-shield-check"></i> Secure Login</span>
+        </div>
+        <div class="terminal-preview d-none d-lg-block">
+            <div class="line"><span class="prompt">$</span> bbms status</div>
+            <div class="line">Connected to SQLite database</div>
+            <div class="line">Donors: 20 · Stock units: 350+</div>
+            <div class="line"><span class="ok">✓</span> Dashboard ready. Log in to continue.</div>
         </div>
     </div>
-</div>
+
+    <div class="login-glass">
+        <h2>Go to Dashboard</h2>
+        <p class="subtitle">Admin sign in to BBMS</p>
+        <form method="POST" action="{{ url_for('login') }}">
+            <div class="mb-3">
+                <label class="form-label">Username</label>
+                <input type="text" name="username" class="form-control" required placeholder="admin" autocomplete="username">
+            </div>
+            <div class="mb-4">
+                <label class="form-label">Password</label>
+                <input type="password" name="password" class="form-control" required placeholder="••••••••" autocomplete="current-password">
+            </div>
+            <button type="submit" class="btn btn-dmx w-100">Sign in</button>
+        </form>
+        <p class="text-center mt-3 mb-0" style="font-size:0.75rem;color:var(--text-dim);">
+            Default credentials: admin / admin123
+        </p>
+    </div>
+</section>
 {% endblock %}

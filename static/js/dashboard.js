@@ -1,30 +1,53 @@
 /**
- * Dashboard Chart.js graphs - fetches data from /api/chart-data
+ * Dashboard charts — dark theme (DevMatrix-style)
  */
+
+var chartColors = ['#8b5cf6', '#06b6d4', '#f43f5e', '#f59e0b', '#22c55e', '#ec4899', '#6366f1', '#14b8a6'];
+var chartDefaults = {
+    plugins: {
+        legend: {
+            labels: { color: '#a1a1aa', font: { family: 'Inter' } }
+        }
+    },
+    scales: {
+        x: {
+            ticks: { color: '#71717a' },
+            grid: { color: 'rgba(255,255,255,0.06)' }
+        },
+        y: {
+            ticks: { color: '#71717a' },
+            grid: { color: 'rgba(255,255,255,0.06)' }
+        }
+    }
+};
 
 document.addEventListener('DOMContentLoaded', function () {
     fetch('/api/chart-data')
         .then(function (res) { return res.json(); })
         .then(function (data) {
-            // Chart 1: Blood stock distribution (pie)
-            const stockLabels = data.stock_dist.map(function (r) { return r.blood_group; });
-            const stockValues = data.stock_dist.map(function (r) { return r.units; });
+            var stockLabels = data.stock_dist.map(function (r) { return r.blood_group; });
+            var stockValues = data.stock_dist.map(function (r) { return r.units; });
 
             new Chart(document.getElementById('stockChart'), {
-                type: 'pie',
+                type: 'doughnut',
                 data: {
                     labels: stockLabels,
                     datasets: [{
                         data: stockValues,
-                        backgroundColor: ['#dc3545', '#fd7e14', '#ffc107', '#198754', '#0d6efd', '#6f42c1', '#20c997', '#6c757d']
+                        backgroundColor: chartColors,
+                        borderWidth: 0
                     }]
                 },
-                options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { color: '#a1a1aa', padding: 12 } }
+                    }
+                }
             });
 
-            // Chart 2: Donations by blood group (bar)
-            const donLabels = data.donations_by_group.map(function (r) { return r.blood_group; });
-            const donCounts = data.donations_by_group.map(function (r) { return r.count; });
+            var donLabels = data.donations_by_group.map(function (r) { return r.blood_group; });
+            var donCounts = data.donations_by_group.map(function (r) { return r.count; });
 
             new Chart(document.getElementById('donationChart'), {
                 type: 'bar',
@@ -33,18 +56,24 @@ document.addEventListener('DOMContentLoaded', function () {
                     datasets: [{
                         label: 'Donations',
                         data: donCounts,
-                        backgroundColor: '#dc3545'
+                        backgroundColor: 'rgba(139, 92, 246, 0.7)',
+                        borderRadius: 6
                     }]
                 },
-                options: {
-                    responsive: true,
-                    scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
-                }
+                options: Object.assign({}, chartDefaults, {
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: chartDefaults.scales.x,
+                        y: Object.assign({}, chartDefaults.scales.y, {
+                            beginAtZero: true,
+                            ticks: { stepSize: 1, color: '#71717a' }
+                        })
+                    }
+                })
             });
 
-            // Chart 3: Monthly requests (line)
-            const reqLabels = data.monthly_requests.map(function (r) { return r.month; });
-            const reqCounts = data.monthly_requests.map(function (r) { return r.count; });
+            var reqLabels = data.monthly_requests.map(function (r) { return r.month; });
+            var reqCounts = data.monthly_requests.map(function (r) { return r.count; });
 
             new Chart(document.getElementById('requestChart'), {
                 type: 'line',
@@ -53,13 +82,16 @@ document.addEventListener('DOMContentLoaded', function () {
                     datasets: [{
                         label: 'Requests',
                         data: reqCounts,
-                        borderColor: '#0d6efd',
-                        backgroundColor: 'rgba(13,110,253,0.1)',
+                        borderColor: '#06b6d4',
+                        backgroundColor: 'rgba(6, 182, 212, 0.12)',
                         fill: true,
-                        tension: 0.3
+                        tension: 0.35,
+                        pointBackgroundColor: '#06b6d4'
                     }]
                 },
-                options: { responsive: true, scales: { y: { beginAtZero: true } } }
+                options: Object.assign({}, chartDefaults, {
+                    plugins: { legend: { display: false } }
+                })
             });
         })
         .catch(function (err) {

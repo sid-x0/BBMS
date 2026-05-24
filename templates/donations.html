@@ -1,11 +1,14 @@
 {% extends "base.html" %}
-{% block title %}Donations - BBMS{% endblock %}
+{% block title %}Donations — BBMS{% endblock %}
+{% block page_name %}Donations{% endblock %}
 {% block content %}
-<h2 class="mb-4"><i class="bi bi-heart-pulse"></i> Blood Donation Records</h2>
-
-<div class="card mb-4">
-    <div class="card-header">Record New Donation <small class="text-muted">(Uses DB transaction + trigger)</small></div>
-    <div class="card-body">
+<div class="page-header">
+    <h1>Donation Records</h1>
+    <p>Record donations — stock updates automatically via database trigger.</p>
+</div>
+<div class="panel-card mb-4">
+    <div class="panel-header">Record New Donation</div>
+    <div class="panel-body">
         <form method="POST" action="{{ url_for('add_donation') }}" class="row g-2">
             <div class="col-md-3">
                 <select name="donor_id" class="form-select" required id="donorSelect">
@@ -21,15 +24,16 @@
             <div class="col-md-1"><select name="blood_group" id="bloodGroupSelect" class="form-select">{% for bg in blood_groups %}<option>{{ bg }}</option>{% endfor %}</select></div>
             <div class="col-md-1"><input name="units_donated" type="number" class="form-control" value="1" min="1"></div>
             <div class="col-md-2"><input name="hemoglobin" type="number" step="0.1" class="form-control" placeholder="Hb level"></div>
-            <div class="col-md-2"><button class="btn btn-danger w-100">Record Donation</button></div>
+            <div class="col-md-2"><button class="btn btn-dmx w-100">Record Donation</button></div>
         </form>
     </div>
 </div>
 
-<div class="card">
-    <div class="card-body table-responsive">
-        <table class="table table-striped">
-            <thead class="table-dark">
+<div class="panel-card">
+    <div class="panel-header">Donation History</div>
+    <div class="panel-body table-responsive p-0">
+        <table class="table dmx-table table-striped mb-0">
+            <thead>
                 <tr><th>ID</th><th>Donor</th><th>Blood Bank</th><th>Group</th><th>Units</th><th>Hb</th><th>Date</th></tr>
             </thead>
             <tbody>
@@ -38,7 +42,7 @@
                 <td>{{ dn.donation_id }}</td>
                 <td>{{ dn.donor_name }}</td>
                 <td>{{ dn.bank_name }}</td>
-                <td><span class="badge bg-danger">{{ dn.blood_group }}</span></td>
+                <td><span class="badge badge-blood">{{ dn.blood_group }}</span></td>
                 <td>{{ dn.units_donated }}</td>
                 <td>{{ dn.hemoglobin_level or '-' }}</td>
                 <td>{{ dn.donation_date }}</td>

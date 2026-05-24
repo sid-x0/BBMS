@@ -1,11 +1,14 @@
 {% extends "base.html" %}
-{% block title %}Blood Issues - BBMS{% endblock %}
+{% block title %}Blood Issues — BBMS{% endblock %}
+{% block page_name %}Blood Issues{% endblock %}
 {% block content %}
-<h2 class="mb-4"><i class="bi bi-arrow-right-circle"></i> Blood Issue Records</h2>
-
-<div class="card mb-4">
-    <div class="card-header">Issue Blood to Patient <small class="text-muted">(Transaction + stock trigger)</small></div>
-    <div class="card-body">
+<div class="page-header">
+    <h1>Blood Issue Records</h1>
+    <p>Issue blood to patients with transaction-safe stock deduction.</p>
+</div>
+<div class="panel-card mb-4">
+    <div class="panel-header">Issue Blood to Patient</div>
+    <div class="panel-body">
         <form method="POST" action="{{ url_for('add_issue') }}" class="row g-2">
             <div class="col-md-2">
                 <select name="patient_id" class="form-select" required>
@@ -26,15 +29,16 @@
             </div>
             <div class="col-md-1"><select name="blood_group" class="form-select">{% for bg in blood_groups %}<option>{{ bg }}</option>{% endfor %}</select></div>
             <div class="col-md-1"><input name="units_issued" type="number" class="form-control" value="1" min="1" required></div>
-            <div class="col-md-2"><button class="btn btn-danger w-100">Issue Blood</button></div>
+            <div class="col-md-2"><button class="btn btn-dmx w-100">Issue Blood</button></div>
         </form>
     </div>
 </div>
 
-<div class="card">
-    <div class="card-body table-responsive">
-        <table class="table table-striped">
-            <thead class="table-dark">
+<div class="panel-card">
+    <div class="panel-header">Issue History</div>
+    <div class="panel-body table-responsive p-0">
+        <table class="table dmx-table table-striped mb-0">
+            <thead>
                 <tr><th>ID</th><th>Patient</th><th>Bank</th><th>Group</th><th>Units</th><th>Request #</th><th>Issue Date</th><th>Notes</th></tr>
             </thead>
             <tbody>
@@ -43,7 +47,7 @@
                 <td>{{ i.issue_id }}</td>
                 <td>{{ i.patient_name }}</td>
                 <td>{{ i.bank_name }}</td>
-                <td><span class="badge bg-danger">{{ i.blood_group }}</span></td>
+                <td><span class="badge badge-blood">{{ i.blood_group }}</span></td>
                 <td>{{ i.units_issued }}</td>
                 <td>{{ i.request_id or '-' }}</td>
                 <td>{{ i.issue_date }}</td>

@@ -1,12 +1,14 @@
 {% extends "base.html" %}
-{% block title %}Blood Requests - BBMS{% endblock %}
+{% block title %}Requests — BBMS{% endblock %}
+{% block page_name %}Requests{% endblock %}
 {% block content %}
-<h2 class="mb-4"><i class="bi bi-clipboard-check"></i> Blood Request Management</h2>
-
-<!-- Create Request Form -->
-<div class="card mb-4">
-    <div class="card-header">Create Blood Request</div>
-    <div class="card-body">
+<div class="page-header">
+    <h1>Blood Request Management</h1>
+    <p>Create, approve, reject, and track blood requests.</p>
+</div>
+<div class="panel-card mb-4">
+    <div class="panel-header">Create Blood Request</div>
+    <div class="panel-body">
         <form method="POST" action="{{ url_for('add_request') }}" class="row g-2">
             <div class="col-md-2">
                 <select name="patient_id" class="form-select" required>
@@ -28,7 +30,7 @@
                 </select>
             </div>
             <div class="col-md-3"><input name="notes" class="form-control" placeholder="Notes"></div>
-            <div class="col-md-1"><button class="btn btn-danger w-100">Submit</button></div>
+            <div class="col-md-1"><button class="btn btn-dmx w-100">Submit</button></div>
         </form>
     </div>
 </div>
@@ -43,10 +45,11 @@
     </select>
 </form>
 
-<div class="card">
-    <div class="card-body table-responsive">
-        <table class="table table-hover">
-            <thead class="table-dark">
+<div class="panel-card">
+    <div class="panel-header">All Requests</div>
+    <div class="panel-body table-responsive p-0">
+        <table class="table dmx-table table-hover mb-0">
+            <thead>
                 <tr><th>ID</th><th>Patient</th><th>Hospital</th><th>Group</th><th>Units</th><th>Urgency</th><th>Status</th><th>Date</th><th>Actions</th></tr>
             </thead>
             <tbody>
@@ -55,14 +58,14 @@
                 <td>{{ r.request_id }}</td>
                 <td>{{ r.patient_name }}</td>
                 <td>{{ r.hospital_name }}</td>
-                <td><span class="badge bg-danger">{{ r.blood_group }}</span></td>
+                <td><span class="badge badge-blood">{{ r.blood_group }}</span></td>
                 <td>{{ r.units_requested }}</td>
                 <td><span class="badge bg-secondary">{{ r.urgency }}</span></td>
                 <td>
-                    {% if r.status == 'Pending' %}<span class="badge bg-warning text-dark">{{ r.status }}</span>
-                    {% elif r.status == 'Approved' %}<span class="badge bg-success">{{ r.status }}</span>
-                    {% elif r.status == 'Rejected' %}<span class="badge bg-danger">{{ r.status }}</span>
-                    {% else %}<span class="badge bg-info">{{ r.status }}</span>{% endif %}
+                    {% if r.status == 'Pending' %}<span class="badge badge-status-pending">{{ r.status }}</span>
+                    {% elif r.status == 'Approved' %}<span class="badge badge-status-ok">{{ r.status }}</span>
+                    {% elif r.status == 'Rejected' %}<span class="badge badge-status-danger">{{ r.status }}</span>
+                    {% else %}<span class="badge badge-status-ok">{{ r.status }}</span>{% endif %}
                 </td>
                 <td>{{ r.request_date }}</td>
                 <td>
@@ -72,12 +75,12 @@
                         <select name="blood_bank_id" class="form-select form-select-sm d-inline-block w-auto">
                             {% for b in banks %}<option value="{{ b.blood_bank_id }}">{{ b.bank_name }}</option>{% endfor %}
                         </select>
-                        <button class="btn btn-sm btn-success">Approve</button>
+                        <button class="btn btn-sm btn-dmx">Approve</button>
                     </form>
                     <form method="POST" action="{{ url_for('process_request_route', request_id=r.request_id) }}" class="d-inline">
                         <input type="hidden" name="action" value="REJECT">
                         <input type="hidden" name="blood_bank_id" value="1">
-                        <button class="btn btn-sm btn-outline-danger">Reject</button>
+                        <button class="btn btn-sm btn-dmx-outline">Reject</button>
                     </form>
                     {% else %}—{% endif %}
                 </td>

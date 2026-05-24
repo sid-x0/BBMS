@@ -1,25 +1,30 @@
 {% extends "base.html" %}
-{% block title %}Search - BBMS{% endblock %}
+{% block title %}Search — BBMS{% endblock %}
+{% block page_name %}Search{% endblock %}
 {% block content %}
-<h2 class="mb-4"><i class="bi bi-search"></i> Search by Blood Group</h2>
+<div class="page-header">
+    <h1>Search by Blood Group</h1>
+    <p>Find available donors and stock for any blood type.</p>
+</div>
 
-<form class="row g-2 mb-4" method="GET">
+<form class="row g-2 mb-4 align-items-end" method="GET">
     <div class="col-auto">
+        <label class="form-label">Blood Group</label>
         <select name="blood_group" class="form-select form-select-lg">
             {% for bg in blood_groups %}
             <option value="{{ bg }}" {% if blood_group == bg %}selected{% endif %}>{{ bg }}</option>
             {% endfor %}
         </select>
     </div>
-    <div class="col-auto"><button class="btn btn-danger btn-lg">Search</button></div>
+    <div class="col-auto"><button class="btn btn-dmx btn-lg">Search</button></div>
 </form>
 
 <div class="row g-3">
-    <div class="col-md-6">
-        <div class="card">
-            <div class="card-header">Available Donors — {{ blood_group }}</div>
-            <div class="card-body table-responsive">
-                <table class="table table-sm">
+    <div class="col-lg-6">
+        <div class="panel-card h-100">
+            <div class="panel-header"><i class="bi bi-people"></i> Donors — {{ blood_group }}</div>
+            <div class="panel-body table-responsive p-0">
+                <table class="table dmx-table mb-0">
                     <thead><tr><th>Name</th><th>Age</th><th>Phone</th><th>Last Donation</th></tr></thead>
                     <tbody>
                     {% for d in donors %}
@@ -32,18 +37,21 @@
             </div>
         </div>
     </div>
-    <div class="col-md-6">
-        <div class="card">
-            <div class="card-header">Stock Availability — {{ blood_group }}</div>
-            <div class="card-body table-responsive">
-                <table class="table table-sm">
+    <div class="col-lg-6">
+        <div class="panel-card h-100">
+            <div class="panel-header"><i class="bi bi-box-seam"></i> Stock — {{ blood_group }}</div>
+            <div class="panel-body table-responsive p-0">
+                <table class="table dmx-table mb-0">
                     <thead><tr><th>Bank</th><th>Units</th><th>Status</th></tr></thead>
                     <tbody>
                     {% for s in stock %}
                     <tr>
                         <td>{{ s.bank_name }}</td>
                         <td><strong>{{ s.units_available }}</strong></td>
-                        <td><span class="badge {% if s.stock_status=='AVAILABLE' %}bg-success{% else %}bg-warning text-dark{% endif %}">{{ s.stock_status }}</span></td>
+                        <td>
+                            {% if s.stock_status == 'AVAILABLE' %}<span class="badge badge-status-ok">{{ s.stock_status }}</span>
+                            {% else %}<span class="badge badge-status-pending">{{ s.stock_status }}</span>{% endif %}
+                        </td>
                     </tr>
                     {% else %}
                     <tr><td colspan="3" class="text-muted">No stock data.</td></tr>

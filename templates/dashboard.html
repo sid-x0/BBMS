@@ -1,79 +1,68 @@
 {% extends "base.html" %}
-{% block title %}Dashboard - BBMS{% endblock %}
+{% block title %}Dashboard — BBMS{% endblock %}
+{% block page_name %}Dashboard{% endblock %}
 {% block content %}
-<h2 class="mb-4"><i class="bi bi-speedometer2"></i> Admin Dashboard</h2>
+<div class="page-header">
+    <h1>Sync Operations Without the Friction</h1>
+    <p>Real-time overview of donors, blood stock, hospitals, and pending requests.</p>
+</div>
 
-<!-- Statistics Cards -->
+<div class="dmx-stat-grid">
+    <div class="dmx-stat-card stat-violet">
+        <div class="label">Total Donors</div>
+        <div class="value">{{ stats.total_donors }}</div>
+        <div class="icon-wrap"><i class="bi bi-people-fill"></i></div>
+    </div>
+    <div class="dmx-stat-card stat-rose">
+        <div class="label">Blood Units</div>
+        <div class="value">{{ stats.total_blood_units }}</div>
+        <div class="icon-wrap"><i class="bi bi-droplet-fill"></i></div>
+    </div>
+    <div class="dmx-stat-card stat-cyan">
+        <div class="label">Hospitals</div>
+        <div class="value">{{ stats.total_hospitals }}</div>
+        <div class="icon-wrap"><i class="bi bi-hospital-fill"></i></div>
+    </div>
+    <div class="dmx-stat-card stat-amber">
+        <div class="label">Pending Requests</div>
+        <div class="value">{{ stats.pending_requests }}</div>
+        <div class="icon-wrap"><i class="bi bi-clipboard2-check"></i></div>
+    </div>
+</div>
+
 <div class="row g-3 mb-4">
-    <div class="col-md-3">
-        <div class="card stat-card bg-primary text-white">
-            <div class="card-body">
-                <h6>Total Donors</h6>
-                <h2>{{ stats.total_donors }}</h2>
-            </div>
+    <div class="col-lg-4">
+        <div class="panel-card chart-panel h-100">
+            <div class="panel-header"><i class="bi bi-pie-chart"></i> Blood Stock Distribution</div>
+            <div class="panel-body"><canvas id="stockChart" height="200"></canvas></div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card stat-card bg-danger text-white">
-            <div class="card-body">
-                <h6>Total Blood Units</h6>
-                <h2>{{ stats.total_blood_units }}</h2>
-            </div>
+    <div class="col-lg-4">
+        <div class="panel-card chart-panel h-100">
+            <div class="panel-header"><i class="bi bi-bar-chart"></i> Donations by Blood Group</div>
+            <div class="panel-body"><canvas id="donationChart" height="200"></canvas></div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card stat-card bg-success text-white">
-            <div class="card-body">
-                <h6>Total Hospitals</h6>
-                <h2>{{ stats.total_hospitals }}</h2>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="card stat-card bg-warning text-dark">
-            <div class="card-body">
-                <h6>Pending Requests</h6>
-                <h2>{{ stats.pending_requests }}</h2>
-            </div>
+    <div class="col-lg-4">
+        <div class="panel-card chart-panel h-100">
+            <div class="panel-header"><i class="bi bi-graph-up"></i> Monthly Blood Requests</div>
+            <div class="panel-body"><canvas id="requestChart" height="200"></canvas></div>
         </div>
     </div>
 </div>
 
-<!-- Charts -->
-<div class="row g-3 mb-4">
-    <div class="col-md-4">
-        <div class="card">
-            <div class="card-header">Blood Stock Distribution</div>
-            <div class="card-body"><canvas id="stockChart" height="200"></canvas></div>
-        </div>
-    </div>
-    <div class="col-md-4">
-        <div class="card">
-            <div class="card-header">Donations by Blood Group</div>
-            <div class="card-body"><canvas id="donationChart" height="200"></canvas></div>
-        </div>
-    </div>
-    <div class="col-md-4">
-        <div class="card">
-            <div class="card-header">Monthly Blood Requests</div>
-            <div class="card-body"><canvas id="requestChart" height="200"></canvas></div>
-        </div>
-    </div>
-</div>
-
-<!-- Blood group availability & low stock alerts -->
 <div class="row g-3">
-    <div class="col-md-6">
-        <div class="card">
-            <div class="card-header">Blood Group Availability</div>
-            <div class="card-body table-responsive">
-                <table class="table table-sm">
+    <div class="col-lg-6">
+        <div class="panel-card h-100">
+            <div class="panel-header"><i class="bi bi-list-ul"></i> Blood Group Availability</div>
+            <div class="panel-body table-responsive p-0">
+                <table class="table dmx-table mb-0">
                     <thead><tr><th>Group</th><th>Units</th></tr></thead>
                     <tbody>
                     {% for row in stock_by_group %}
                     <tr>
-                        <td><span class="badge bg-danger">{{ row.blood_group }}</span></td>
-                        <td>{{ row.units }}</td>
+                        <td><span class="badge badge-blood">{{ row.blood_group }}</span></td>
+                        <td><strong>{{ row.units }}</strong></td>
                     </tr>
                     {% endfor %}
                     </tbody>
@@ -81,18 +70,21 @@
             </div>
         </div>
     </div>
-    <div class="col-md-6">
-        <div class="card border-warning">
-            <div class="card-header bg-warning text-dark"><i class="bi bi-exclamation-triangle"></i> Low Stock Alerts</div>
-            <div class="card-body">
+    <div class="col-lg-6">
+        <div class="panel-card h-100">
+            <div class="panel-header"><i class="bi bi-exclamation-triangle text-warning"></i> Low Stock Alerts</div>
+            <div class="panel-body">
                 {% if low_stock %}
                 <ul class="list-group list-group-flush">
                 {% for item in low_stock %}
-                <li class="list-group-item">{{ item.bank_name }} — {{ item.blood_group }}: {{ item.units_available }} units</li>
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>{{ item.bank_name }} — <span class="badge badge-blood">{{ item.blood_group }}</span></span>
+                    <strong>{{ item.units_available }} units</strong>
+                </li>
                 {% endfor %}
                 </ul>
                 {% else %}
-                <p class="text-muted mb-0">All stock levels are healthy.</p>
+                <p class="text-muted mb-0"><i class="bi bi-check-circle text-success"></i> All stock levels are healthy.</p>
                 {% endif %}
             </div>
         </div>

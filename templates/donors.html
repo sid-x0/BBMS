@@ -1,7 +1,11 @@
 {% extends "base.html" %}
-{% block title %}Donors - BBMS{% endblock %}
+{% block title %}Donors — BBMS{% endblock %}
+{% block page_name %}Donors{% endblock %}
 {% block content %}
-<h2 class="mb-4"><i class="bi bi-people"></i> Donor Management</h2>
+<div class="page-header">
+    <h1>Donor Management</h1>
+    <p>Register, update, search, and manage blood donors.</p>
+</div>
 
 <!-- Search by blood group -->
 <form class="row g-2 mb-3" method="GET">
@@ -13,13 +17,12 @@
             {% endfor %}
         </select>
     </div>
-    <div class="col-auto"><button class="btn btn-outline-danger">Search</button></div>
+    <div class="col-auto"><button class="btn btn-dmx-outline">Search</button></div>
 </form>
 
-<!-- Add Donor Form -->
-<div class="card mb-4">
-    <div class="card-header">Register New Donor</div>
-    <div class="card-body">
+<div class="panel-card mb-4">
+    <div class="panel-header">Register New Donor</div>
+    <div class="panel-body">
         <form method="POST" action="{{ url_for('add_donor') }}" class="row g-2">
             <div class="col-md-3"><input name="full_name" class="form-control" placeholder="Full Name" required></div>
             <div class="col-md-1"><input name="age" type="number" class="form-control" placeholder="Age" min="18" max="65" required></div>
@@ -35,16 +38,16 @@
             </div>
             <div class="col-md-2"><input name="contact_phone" class="form-control" placeholder="Phone" required></div>
             <div class="col-md-2"><input name="email" class="form-control" placeholder="Email"></div>
-            <div class="col-md-2"><button class="btn btn-danger w-100">Add Donor</button></div>
+            <div class="col-md-2"><button class="btn btn-dmx w-100">Add Donor</button></div>
         </form>
     </div>
 </div>
 
-<!-- Donor List Table -->
-<div class="card">
-    <div class="card-body table-responsive">
-        <table class="table table-hover">
-            <thead class="table-dark">
+<div class="panel-card">
+    <div class="panel-header">Donor List</div>
+    <div class="panel-body table-responsive p-0">
+        <table class="table dmx-table table-hover mb-0">
+            <thead>
                 <tr><th>ID</th><th>Name</th><th>Age</th><th>Gender</th><th>Group</th><th>Phone</th><th>Last Donation</th><th>Actions</th></tr>
             </thead>
             <tbody>
@@ -54,7 +57,7 @@
                 <td>{{ d.full_name }}</td>
                 <td>{{ d.age }}</td>
                 <td>{{ d.gender }}</td>
-                <td><span class="badge bg-danger">{{ d.blood_group }}</span></td>
+                <td><span class="badge badge-blood">{{ d.blood_group }}</span></td>
                 <td>{{ d.contact_phone }}</td>
                 <td>{{ d.last_donation_date or 'Never' }}</td>
                 <td>
@@ -78,7 +81,7 @@
                             <div class="col-12"><input name="email" class="form-control" value="{{ d.email or '' }}"></div>
                             <div class="col-12"><select name="is_active" class="form-select"><option value="1" {% if d.is_active %}selected{% endif %}>Active</option><option value="0" {% if not d.is_active %}selected{% endif %}>Inactive</option></select></div>
                         </div>
-                        <div class="modal-footer"><button class="btn btn-danger">Save Changes</button></div>
+                        <div class="modal-footer"><button class="btn btn-dmx">Save Changes</button></div>
                     </form>
                 </div>
             </div>

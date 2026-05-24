@@ -1,26 +1,30 @@
 {% extends "base.html" %}
-{% block title %}Hospitals - BBMS{% endblock %}
+{% block title %}Hospitals — BBMS{% endblock %}
+{% block page_name %}Hospitals{% endblock %}
 {% block content %}
-<h2 class="mb-4"><i class="bi bi-hospital"></i> Hospital Management</h2>
-
-<div class="card mb-4">
-    <div class="card-header">Add Hospital</div>
-    <div class="card-body">
+<div class="page-header">
+    <h1>Hospital Management</h1>
+    <p>Manage partner hospitals linked to blood requests.</p>
+</div>
+<div class="panel-card mb-4">
+    <div class="panel-header">Add Hospital</div>
+    <div class="panel-body">
         <form method="POST" action="{{ url_for('add_hospital') }}" class="row g-2">
             <div class="col-md-3"><input name="hospital_name" class="form-control" placeholder="Hospital Name" required></div>
             <div class="col-md-3"><input name="address" class="form-control" placeholder="Address" required></div>
             <div class="col-md-2"><input name="city" class="form-control" placeholder="City" required></div>
             <div class="col-md-2"><input name="contact_phone" class="form-control" placeholder="Phone" required></div>
             <div class="col-md-1"><input name="contact_email" class="form-control" placeholder="Email"></div>
-            <div class="col-md-1"><button class="btn btn-danger w-100">Add</button></div>
+            <div class="col-md-1"><button class="btn btn-dmx w-100">Add</button></div>
         </form>
     </div>
 </div>
 
-<div class="card">
-    <div class="card-body table-responsive">
-        <table class="table table-hover">
-            <thead class="table-dark">
+<div class="panel-card">
+    <div class="panel-header">Hospital List</div>
+    <div class="panel-body table-responsive p-0">
+        <table class="table dmx-table table-hover mb-0">
+            <thead>
                 <tr><th>ID</th><th>Name</th><th>City</th><th>Phone</th><th>Requests</th><th>Actions</th></tr>
             </thead>
             <tbody>
@@ -44,7 +48,7 @@
                             <div class="col-6"><input name="contact_phone" class="form-control" value="{{ h.contact_phone }}" required></div>
                             <div class="col-12"><input name="contact_email" class="form-control" value="{{ h.contact_email or '' }}"></div>
                         </div>
-                        <div class="modal-footer"><button class="btn btn-danger">Save</button></div>
+                        <div class="modal-footer"><button class="btn btn-dmx">Save</button></div>
                     </form>
                 </div>
             </div>
