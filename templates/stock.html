@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Blood Stock - BBMS{% endblock %}
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-box-seam"></i> Blood Inventory</h2>
+<div class="card">
+    <div class="card-body table-responsive">
+        <table class="table table-striped">
+            <thead class="table-dark">
+                <tr><th>Bank</th><th>City</th><th>Blood Group</th><th>Units</th><th>Threshold</th><th>Status</th><th>Updated</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+            {% for s in stock_list %}
+            <tr class="{% if s.stock_status == 'LOW STOCK' %}table-warning{% elif s.stock_status == 'OUT OF STOCK' %}table-danger{% endif %}">
+                <td>{{ s.bank_name }}</td>
+                <td>{{ s.bank_city }}</td>
+                <td><span class="badge bg-danger">{{ s.blood_group }}</span></td>
+                <td><strong>{{ s.units_available }}</strong></td>
+                <td>{{ s.minimum_threshold }}</td>
+                <td><span class="badge {% if s.stock_status=='AVAILABLE' %}bg-success{% elif s.stock_status=='LOW STOCK' %}bg-warning text-dark{% else %}bg-danger{% endif %}">{{ s.stock_status }}</span></td>
+                <td>{{ s.last_updated }}</td>
+                <td>
+                    <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#stock{{ s.stock_id }}">Edit</button>
+                </td>
+            </tr>
+            <div class="modal fade" id="stock{{ s.stock_id }}" tabindex="-1">
+                <div class="modal-dialog modal-sm">
+                    <form method="POST" action="{{ url_for('update_stock') }}" class="modal-content">
+                        <input type="hidden" name="stock_id" value="{{ s.stock_id }}">
+                        <div class="modal-header"><h5 class="modal-title">Update Stock</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                        <div class="modal-body">
+                            <label>Units</label><input name="units_available" type="number" class="form-control mb-2" value="{{ s.units_available }}" min="0" required>
+                            <label>Min Threshold</label><input name="minimum_threshold" type="number" class="form-control" value="{{ s.minimum_threshold }}" min="0" required>
+                        </div>
+                        <div class="modal-footer"><button class="btn btn-danger btn-sm">Save</button></div>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Search - BBMS{% endblock %}
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-search"></i> Search by Blood Group</h2>
+
+<form class="row g-2 mb-4" method="GET">
+    <div class="col-auto">
+        <select name="blood_group" class="form-select form-select-lg">
+            {% for bg in blood_groups %}
+            <option value="{{ bg }}" {% if blood_group == bg %}selected{% endif %}>{{ bg }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-auto"><button class="btn btn-danger btn-lg">Search</button></div>
+</form>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">Available Donors — {{ blood_group }}</div>
+            <div class="card-body table-responsive">
+                <table class="table table-sm">
+                    <thead><tr><th>Name</th><th>Age</th><th>Phone</th><th>Last Donation</th></tr></thead>
+                    <tbody>
+                    {% for d in donors %}
+                    <tr><td>{{ d.full_name }}</td><td>{{ d.age }}</td><td>{{ d.contact_phone }}</td><td>{{ d.last_donation_date or 'Never' }}</td></tr>
+                    {% else %}
+                    <tr><td colspan="4" class="text-muted">No donors for this group.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">Stock Availability — {{ blood_group }}</div>
+            <div class="card-body table-responsive">
+                <table class="table table-sm">
+                    <thead><tr><th>Bank</th><th>Units</th><th>Status</th></tr></thead>
+                    <tbody>
+                    {% for s in stock %}
+                    <tr>
+                        <td>{{ s.bank_name }}</td>
+                        <td><strong>{{ s.units_available }}</strong></td>
+                        <td><span class="badge {% if s.stock_status=='AVAILABLE' %}bg-success{% else %}bg-warning text-dark{% endif %}">{{ s.stock_status }}</span></td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="3" class="text-muted">No stock data.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

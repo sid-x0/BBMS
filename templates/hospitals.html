@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Hospitals - BBMS{% endblock %}
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-hospital"></i> Hospital Management</h2>
+
+<div class="card mb-4">
+    <div class="card-header">Add Hospital</div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('add_hospital') }}" class="row g-2">
+            <div class="col-md-3"><input name="hospital_name" class="form-control" placeholder="Hospital Name" required></div>
+            <div class="col-md-3"><input name="address" class="form-control" placeholder="Address" required></div>
+            <div class="col-md-2"><input name="city" class="form-control" placeholder="City" required></div>
+            <div class="col-md-2"><input name="contact_phone" class="form-control" placeholder="Phone" required></div>
+            <div class="col-md-1"><input name="contact_email" class="form-control" placeholder="Email"></div>
+            <div class="col-md-1"><button class="btn btn-danger w-100">Add</button></div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body table-responsive">
+        <table class="table table-hover">
+            <thead class="table-dark">
+                <tr><th>ID</th><th>Name</th><th>City</th><th>Phone</th><th>Requests</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+            {% for h in hospitals %}
+            <tr>
+                <td>{{ h.hospital_id }}</td>
+                <td>{{ h.hospital_name }}</td>
+                <td>{{ h.city }}</td>
+                <td>{{ h.contact_phone }}</td>
+                <td>{{ h.request_count }}</td>
+                <td><button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#hosp{{ h.hospital_id }}">Edit</button></td>
+            </tr>
+            <div class="modal fade" id="hosp{{ h.hospital_id }}" tabindex="-1">
+                <div class="modal-dialog">
+                    <form method="POST" action="{{ url_for('update_hospital', hospital_id=h.hospital_id) }}" class="modal-content">
+                        <div class="modal-header"><h5>Edit Hospital</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                        <div class="modal-body row g-2">
+                            <div class="col-12"><input name="hospital_name" class="form-control" value="{{ h.hospital_name }}" required></div>
+                            <div class="col-12"><input name="address" class="form-control" value="{{ h.address }}" required></div>
+                            <div class="col-6"><input name="city" class="form-control" value="{{ h.city }}" required></div>
+                            <div class="col-6"><input name="contact_phone" class="form-control" value="{{ h.contact_phone }}" required></div>
+                            <div class="col-12"><input name="contact_email" class="form-control" value="{{ h.contact_email or '' }}"></div>
+                        </div>
+                        <div class="modal-footer"><button class="btn btn-danger">Save</button></div>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

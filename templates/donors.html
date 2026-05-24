@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Donors - BBMS{% endblock %}
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-people"></i> Donor Management</h2>
+
+<!-- Search by blood group -->
+<form class="row g-2 mb-3" method="GET">
+    <div class="col-auto">
+        <select name="blood_group" class="form-select">
+            <option value="">All Blood Groups</option>
+            {% for bg in blood_groups %}
+            <option value="{{ bg }}" {% if selected_group == bg %}selected{% endif %}>{{ bg }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-auto"><button class="btn btn-outline-danger">Search</button></div>
+</form>
+
+<!-- Add Donor Form -->
+<div class="card mb-4">
+    <div class="card-header">Register New Donor</div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('add_donor') }}" class="row g-2">
+            <div class="col-md-3"><input name="full_name" class="form-control" placeholder="Full Name" required></div>
+            <div class="col-md-1"><input name="age" type="number" class="form-control" placeholder="Age" min="18" max="65" required></div>
+            <div class="col-md-2">
+                <select name="gender" class="form-select" required>
+                    <option value="Male">Male</option><option value="Female">Female</option><option value="Other">Other</option>
+                </select>
+            </div>
+            <div class="col-md-1">
+                <select name="blood_group" class="form-select" required>
+                    {% for bg in blood_groups %}<option>{{ bg }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2"><input name="contact_phone" class="form-control" placeholder="Phone" required></div>
+            <div class="col-md-2"><input name="email" class="form-control" placeholder="Email"></div>
+            <div class="col-md-2"><button class="btn btn-danger w-100">Add Donor</button></div>
+        </form>
+    </div>
+</div>
+
+<!-- Donor List Table -->
+<div class="card">
+    <div class="card-body table-responsive">
+        <table class="table table-hover">
+            <thead class="table-dark">
+                <tr><th>ID</th><th>Name</th><th>Age</th><th>Gender</th><th>Group</th><th>Phone</th><th>Last Donation</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+            {% for d in donors %}
+            <tr>
+                <td>{{ d.donor_id }}</td>
+                <td>{{ d.full_name }}</td>
+                <td>{{ d.age }}</td>
+                <td>{{ d.gender }}</td>
+                <td><span class="badge bg-danger">{{ d.blood_group }}</span></td>
+                <td>{{ d.contact_phone }}</td>
+                <td>{{ d.last_donation_date or 'Never' }}</td>
+                <td>
+                    <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#edit{{ d.donor_id }}">Edit</button>
+                    <form method="POST" action="{{ url_for('delete_donor', donor_id=d.donor_id) }}" class="d-inline" onsubmit="return confirm('Delete this donor?');">
+                        <button class="btn btn-sm btn-outline-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            <!-- Edit Modal -->
+            <div class="modal fade" id="edit{{ d.donor_id }}" tabindex="-1">
+                <div class="modal-dialog">
+                    <form method="POST" action="{{ url_for('update_donor', donor_id=d.donor_id) }}" class="modal-content">
+                        <div class="modal-header"><h5 class="modal-title">Edit Donor</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                        <div class="modal-body row g-2">
+                            <div class="col-12"><input name="full_name" class="form-control" value="{{ d.full_name }}" required></div>
+                            <div class="col-6"><input name="age" type="number" class="form-control" value="{{ d.age }}" required></div>
+                            <div class="col-6"><select name="gender" class="form-select"><option {% if d.gender=='Male' %}selected{% endif %}>Male</option><option {% if d.gender=='Female' %}selected{% endif %}>Female</option></select></div>
+                            <div class="col-6"><select name="blood_group" class="form-select">{% for bg in blood_groups %}<option {% if d.blood_group==bg %}selected{% endif %}>{{ bg }}</option>{% endfor %}</select></div>
+                            <div class="col-6"><input name="contact_phone" class="form-control" value="{{ d.contact_phone }}" required></div>
+                            <div class="col-12"><input name="email" class="form-control" value="{{ d.email or '' }}"></div>
+                            <div class="col-12"><select name="is_active" class="form-select"><option value="1" {% if d.is_active %}selected{% endif %}>Active</option><option value="0" {% if not d.is_active %}selected{% endif %}>Inactive</option></select></div>
+                        </div>
+                        <div class="modal-footer"><button class="btn btn-danger">Save Changes</button></div>
+                    </form>
+                </div>
+            </div>
+            {% else %}
+            <tr><td colspan="8" class="text-center text-muted">No donors found.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

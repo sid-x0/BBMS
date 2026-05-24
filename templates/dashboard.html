@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - BBMS{% endblock %}
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-speedometer2"></i> Admin Dashboard</h2>
+
+<!-- Statistics Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card stat-card bg-primary text-white">
+            <div class="card-body">
+                <h6>Total Donors</h6>
+                <h2>{{ stats.total_donors }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card bg-danger text-white">
+            <div class="card-body">
+                <h6>Total Blood Units</h6>
+                <h2>{{ stats.total_blood_units }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card bg-success text-white">
+            <div class="card-body">
+                <h6>Total Hospitals</h6>
+                <h2>{{ stats.total_hospitals }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card bg-warning text-dark">
+            <div class="card-body">
+                <h6>Pending Requests</h6>
+                <h2>{{ stats.pending_requests }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">Blood Stock Distribution</div>
+            <div class="card-body"><canvas id="stockChart" height="200"></canvas></div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">Donations by Blood Group</div>
+            <div class="card-body"><canvas id="donationChart" height="200"></canvas></div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">Monthly Blood Requests</div>
+            <div class="card-body"><canvas id="requestChart" height="200"></canvas></div>
+        </div>
+    </div>
+</div>
+
+<!-- Blood group availability & low stock alerts -->
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">Blood Group Availability</div>
+            <div class="card-body table-responsive">
+                <table class="table table-sm">
+                    <thead><tr><th>Group</th><th>Units</th></tr></thead>
+                    <tbody>
+                    {% for row in stock_by_group %}
+                    <tr>
+                        <td><span class="badge bg-danger">{{ row.blood_group }}</span></td>
+                        <td>{{ row.units }}</td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card border-warning">
+            <div class="card-header bg-warning text-dark"><i class="bi bi-exclamation-triangle"></i> Low Stock Alerts</div>
+            <div class="card-body">
+                {% if low_stock %}
+                <ul class="list-group list-group-flush">
+                {% for item in low_stock %}
+                <li class="list-group-item">{{ item.bank_name }} — {{ item.blood_group }}: {{ item.units_available }} units</li>
+                {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-muted mb-0">All stock levels are healthy.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

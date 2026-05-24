@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Blood Requests - BBMS{% endblock %}
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-clipboard-check"></i> Blood Request Management</h2>
+
+<!-- Create Request Form -->
+<div class="card mb-4">
+    <div class="card-header">Create Blood Request</div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('add_request') }}" class="row g-2">
+            <div class="col-md-2">
+                <select name="patient_id" class="form-select" required>
+                    <option value="">Patient</option>
+                    {% for p in patients %}<option value="{{ p.patient_id }}">{{ p.full_name }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="hospital_id" class="form-select" required>
+                    <option value="">Hospital</option>
+                    {% for h in hospitals %}<option value="{{ h.hospital_id }}">{{ h.hospital_name }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="col-md-1"><select name="blood_group" class="form-select">{% for bg in blood_groups %}<option>{{ bg }}</option>{% endfor %}</select></div>
+            <div class="col-md-1"><input name="units_requested" type="number" class="form-control" value="1" min="1" required></div>
+            <div class="col-md-2">
+                <select name="urgency" class="form-select">
+                    <option>Low</option><option selected>Medium</option><option>High</option><option>Critical</option>
+                </select>
+            </div>
+            <div class="col-md-3"><input name="notes" class="form-control" placeholder="Notes"></div>
+            <div class="col-md-1"><button class="btn btn-danger w-100">Submit</button></div>
+        </form>
+    </div>
+</div>
+
+<!-- Filter by status -->
+<form class="mb-3" method="GET">
+    <select name="status" class="form-select w-auto d-inline-block" onchange="this.form.submit()">
+        <option value="">All Statuses</option>
+        {% for st in ['Pending','Approved','Rejected','Issued','Cancelled'] %}
+        <option value="{{ st }}" {% if status_filter==st %}selected{% endif %}>{{ st }}</option>
+        {% endfor %}
+    </select>
+</form>
+
+<div class="card">
+    <div class="card-body table-responsive">
+        <table class="table table-hover">
+            <thead class="table-dark">
+                <tr><th>ID</th><th>Patient</th><th>Hospital</th><th>Group</th><th>Units</th><th>Urgency</th><th>Status</th><th>Date</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+            {% for r in requests %}
+            <tr>
+                <td>{{ r.request_id }}</td>
+                <td>{{ r.patient_name }}</td>
+                <td>{{ r.hospital_name }}</td>
+                <td><span class="badge bg-danger">{{ r.blood_group }}</span></td>
+                <td>{{ r.units_requested }}</td>
+                <td><span class="badge bg-secondary">{{ r.urgency }}</span></td>
+                <td>
+                    {% if r.status == 'Pending' %}<span class="badge bg-warning text-dark">{{ r.status }}</span>
+                    {% elif r.status == 'Approved' %}<span class="badge bg-success">{{ r.status }}</span>
+                    {% elif r.status == 'Rejected' %}<span class="badge bg-danger">{{ r.status }}</span>
+                    {% else %}<span class="badge bg-info">{{ r.status }}</span>{% endif %}
+                </td>
+                <td>{{ r.request_date }}</td>
+                <td>
+                    {% if r.status == 'Pending' %}
+                    <form method="POST" action="{{ url_for('process_request_route', request_id=r.request_id) }}" class="d-inline">
+                        <input type="hidden" name="action" value="APPROVE">
+                        <select name="blood_bank_id" class="form-select form-select-sm d-inline-block w-auto">
+                            {% for b in banks %}<option value="{{ b.blood_bank_id }}">{{ b.bank_name }}</option>{% endfor %}
+                        </select>
+                        <button class="btn btn-sm btn-success">Approve</button>
+                    </form>
+                    <form method="POST" action="{{ url_for('process_request_route', request_id=r.request_id) }}" class="d-inline">
+                        <input type="hidden" name="action" value="REJECT">
+                        <input type="hidden" name="blood_bank_id" value="1">
+                        <button class="btn btn-sm btn-outline-danger">Reject</button>
+                    </form>
+                    {% else %}—{% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Blood Issues - BBMS{% endblock %}
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-arrow-right-circle"></i> Blood Issue Records</h2>
+
+<div class="card mb-4">
+    <div class="card-header">Issue Blood to Patient <small class="text-muted">(Transaction + stock trigger)</small></div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('add_issue') }}" class="row g-2">
+            <div class="col-md-2">
+                <select name="patient_id" class="form-select" required>
+                    <option value="">Patient</option>
+                    {% for p in patients %}<option value="{{ p.patient_id }}">{{ p.full_name }} ({{ p.blood_group }})</option>{% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="blood_bank_id" class="form-select" required>
+                    {% for b in banks %}<option value="{{ b.blood_bank_id }}">{{ b.bank_name }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="request_id" class="form-select">
+                    <option value="">Linked Request (optional)</option>
+                    {% for r in approved_requests %}<option value="{{ r.request_id }}">#{{ r.request_id }} - {{ r.blood_group }} ({{ r.units_requested }}u)</option>{% endfor %}
+                </select>
+            </div>
+            <div class="col-md-1"><select name="blood_group" class="form-select">{% for bg in blood_groups %}<option>{{ bg }}</option>{% endfor %}</select></div>
+            <div class="col-md-1"><input name="units_issued" type="number" class="form-control" value="1" min="1" required></div>
+            <div class="col-md-2"><button class="btn btn-danger w-100">Issue Blood</button></div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body table-responsive">
+        <table class="table table-striped">
+            <thead class="table-dark">
+                <tr><th>ID</th><th>Patient</th><th>Bank</th><th>Group</th><th>Units</th><th>Request #</th><th>Issue Date</th><th>Notes</th></tr>
+            </thead>
+            <tbody>
+            {% for i in issues %}
+            <tr>
+                <td>{{ i.issue_id }}</td>
+                <td>{{ i.patient_name }}</td>
+                <td>{{ i.bank_name }}</td>
+                <td><span class="badge bg-danger">{{ i.blood_group }}</span></td>
+                <td>{{ i.units_issued }}</td>
+                <td>{{ i.request_id or '-' }}</td>
+                <td>{{ i.issue_date }}</td>
+                <td class="small">{{ i.notes or '-' }}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
