@@ -24,7 +24,7 @@
         <div class="panel-card h-100">
             <div class="panel-header"><i class="bi bi-people"></i> Donors — {{ blood_group }}</div>
             <div class="panel-body table-responsive p-0">
-                <table class="table dmx-table mb-0">
+                <table class="table dmx-table table-hover mb-0">
                     <thead><tr><th>Name</th><th>Age</th><th>Phone</th><th>Last Donation</th></tr></thead>
                     <tbody>
                     {% for d in donors %}
@@ -41,7 +41,7 @@
         <div class="panel-card h-100">
             <div class="panel-header"><i class="bi bi-box-seam"></i> Stock — {{ blood_group }}</div>
             <div class="panel-body table-responsive p-0">
-                <table class="table dmx-table mb-0">
+                <table class="table dmx-table table-hover mb-0">
                     <thead><tr><th>Bank</th><th>Units</th><th>Status</th></tr></thead>
                     <tbody>
                     {% for s in stock %}

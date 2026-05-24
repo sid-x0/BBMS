@@ -13,7 +13,7 @@
             <div class="col-md-2">
                 <select name="patient_id" class="form-select" required>
                     <option value="">Patient</option>
-                    {% for p in patients %}<option value="{{ p.patient_id }}">{{ p.full_name }}</option>{% endfor %}
+                    {% for p in patients %}<option value="{{ p.patient_id }}">{{ p.full_name }} ({{ p.blood_group }})</option>{% endfor %}
                 </select>
             </div>
             <div class="col-md-2">
@@ -50,17 +50,16 @@
     <div class="panel-body table-responsive p-0">
         <table class="table dmx-table table-hover mb-0">
             <thead>
-                <tr><th>ID</th><th>Patient</th><th>Hospital</th><th>Group</th><th>Units</th><th>Urgency</th><th>Status</th><th>Date</th><th>Actions</th></tr>
+                <tr><th>Patient</th><th>Hospital</th><th>Group</th><th>Units</th><th>Urgency</th><th>Status</th><th>Date</th><th>Actions</th></tr>
             </thead>
             <tbody>
             {% for r in requests %}
             <tr>
-                <td>{{ r.request_id }}</td>
-                <td>{{ r.patient_name }}</td>
+                <td class="cell-name">{{ r.patient_name }}</td>
                 <td>{{ r.hospital_name }}</td>
                 <td><span class="badge badge-blood">{{ r.blood_group }}</span></td>
                 <td>{{ r.units_requested }}</td>
-                <td><span class="badge bg-secondary">{{ r.urgency }}</span></td>
+                <td><span class="badge badge-status-ok">{{ r.urgency }}</span></td>
                 <td>
                     {% if r.status == 'Pending' %}<span class="badge badge-status-pending">{{ r.status }}</span>
                     {% elif r.status == 'Approved' %}<span class="badge badge-status-ok">{{ r.status }}</span>

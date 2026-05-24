@@ -37,7 +37,7 @@
 <div class="panel-card">
     <div class="panel-header">Issue History</div>
     <div class="panel-body table-responsive p-0">
-        <table class="table dmx-table table-striped mb-0">
+        <table class="table dmx-table table-hover mb-0">
             <thead>
                 <tr><th>ID</th><th>Patient</th><th>Bank</th><th>Group</th><th>Units</th><th>Request #</th><th>Issue Date</th><th>Notes</th></tr>
             </thead>
@@ -45,8 +45,8 @@
             {% for i in issues %}
             <tr>
                 <td>{{ i.issue_id }}</td>
-                <td>{{ i.patient_name }}</td>
-                <td>{{ i.bank_name }}</td>
+                <td class="cell-name">{{ i.patient_name }}</td>
+                <td class="cell-name">{{ i.bank_name }}</td>
                 <td><span class="badge badge-blood">{{ i.blood_group }}</span></td>
                 <td>{{ i.units_issued }}</td>
                 <td>{{ i.request_id or '-' }}</td>

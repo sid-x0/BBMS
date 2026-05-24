@@ -9,14 +9,23 @@
 <div class="panel-card">
     <div class="panel-header"><i class="bi bi-box-seam-fill"></i> Stock Overview</div>
     <div class="panel-body table-responsive p-0">
-        <table class="table dmx-table table-striped mb-0">
+        <table class="table dmx-table table-hover mb-0">
             <thead>
-                <tr><th>Bank</th><th>City</th><th>Group</th><th>Units</th><th>Threshold</th><th>Status</th><th>Updated</th><th></th></tr>
+                <tr>
+                    <th>Bank</th>
+                    <th>City</th>
+                    <th>Group</th>
+                    <th>Units</th>
+                    <th>Threshold</th>
+                    <th>Status</th>
+                    <th>Last Updated</th>
+                    <th class="text-end">Action</th>
+                </tr>
             </thead>
             <tbody>
             {% for s in stock_list %}
-            <tr class="{% if s.stock_status == 'LOW STOCK' %}table-warning{% elif s.stock_status == 'OUT OF STOCK' %}table-danger{% endif %}">
-                <td>{{ s.bank_name }}</td>
+            <tr class="{% if s.stock_status == 'LOW STOCK' %}row-low-stock{% elif s.stock_status == 'OUT OF STOCK' %}row-out-stock{% endif %}">
+                <td class="cell-name">{{ s.bank_name }}</td>
                 <td>{{ s.bank_city }}</td>
                 <td><span class="badge badge-blood">{{ s.blood_group }}</span></td>
                 <td><strong>{{ s.units_available }}</strong></td>
@@ -26,25 +35,42 @@
                     {% elif s.stock_status == 'LOW STOCK' %}<span class="badge badge-status-pending">{{ s.stock_status }}</span>
                     {% else %}<span class="badge badge-status-danger">{{ s.stock_status }}</span>{% endif %}
                 </td>
-                <td>{{ s.last_updated }}</td>
-                <td><button class="btn btn-sm btn-dmx-outline" data-bs-toggle="modal" data-bs-target="#stock{{ s.stock_id }}">Edit</button></td>
+                <td class="text-muted small">{{ s.last_updated }}</td>
+                <td class="text-end">
+                    <button type="button" class="btn btn-sm btn-dmx-outline" data-bs-toggle="modal" data-bs-target="#stockModal{{ s.stock_id }}">Edit</button>
+                </td>
             </tr>
-            <div class="modal fade" id="stock{{ s.stock_id }}" tabindex="-1">
-                <div class="modal-dialog modal-sm">
-                    <form method="POST" action="{{ url_for('update_stock') }}" class="modal-content">
-                        <input type="hidden" name="stock_id" value="{{ s.stock_id }}">
-                        <div class="modal-header"><h5 class="modal-title">Update Stock</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
-                        <div class="modal-body">
-                            <label class="form-label">Units</label><input name="units_available" type="number" class="form-control mb-2" value="{{ s.units_available }}" min="0" required>
-                            <label class="form-label">Min Threshold</label><input name="minimum_threshold" type="number" class="form-control" value="{{ s.minimum_threshold }}" min="0" required>
-                        </div>
-                        <div class="modal-footer"><button class="btn btn-dmx btn-sm">Save</button></div>
-                    </form>
-                </div>
-            </div>
+            {% else %}
+            <tr><td colspan="8" class="text-center text-muted py-4">No stock records found.</td></tr>
             {% endfor %}
             </tbody>
         </table>
     </div>
 </div>
+
+{# Modals must be outside the table — placing them inside tbody breaks the layout #}
+{% for s in stock_list %}
+<div class="modal fade" id="stockModal{{ s.stock_id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered">
+        <form method="POST" action="{{ url_for('update_stock') }}" class="modal-content">
+            <input type="hidden" name="stock_id" value="{{ s.stock_id }}">
+            <div class="modal-header">
+                <h5 class="modal-title">Update Stock</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="small text-muted mb-3">{{ s.bank_name }} · {{ s.blood_group }}</p>
+                <label class="form-label">Units available</label>
+                <input name="units_available" type="number" class="form-control mb-3" value="{{ s.units_available }}" min="0" required>
+                <label class="form-label">Minimum threshold</label>
+                <input name="minimum_threshold" type="number" class="form-control" value="{{ s.minimum_threshold }}" min="0" required>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-dmx-outline btn-sm" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-dmx btn-sm">Save</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endfor %}
 {% endblock %}

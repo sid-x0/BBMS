@@ -481,8 +481,67 @@ body.app-body::before {
     --bs-table-bg: transparent;
     --bs-table-color: var(--text-primary);
     --bs-table-border-color: var(--border-subtle);
-    --bs-table-striped-bg: rgba(255, 255, 255, 0.02);
-    --bs-table-hover-bg: rgba(139, 92, 246, 0.06);
+    --bs-table-striped-bg: transparent;
+    --bs-table-hover-bg: rgba(255, 255, 255, 0.04);
+    --bs-table-hover-color: var(--text-primary);
+}
+
+/* Row hover animation — readable text + visible motion */
+.dmx-table tbody tr,
+.content-area .table.dmx-table tbody tr {
+    cursor: default;
+}
+
+.dmx-table tbody tr td,
+.content-area .table.dmx-table tbody tr td {
+    transition:
+        background-color 0.22s cubic-bezier(0.4, 0, 0.2, 1),
+        color 0.22s ease,
+        box-shadow 0.22s ease,
+        transform 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.dmx-table tbody tr:hover td,
+.content-area .table.dmx-table tbody tr:hover td {
+    transform: translateX(4px);
+}
+
+.dmx-table tbody tr:hover > td,
+.content-area .table.dmx-table tbody tr:hover > td,
+.dmx-table.table-hover > tbody > tr:hover > *,
+.content-area .table.table-hover > tbody > tr:hover > * {
+    --bs-table-color-state: var(--text-primary);
+    --bs-table-bg-state: rgba(139, 92, 246, 0.12);
+    color: var(--text-primary) !important;
+    background-color: rgba(139, 92, 246, 0.1) !important;
+    box-shadow: none !important;
+}
+
+.dmx-table tbody tr:hover > td:first-child,
+.content-area .table.dmx-table tbody tr:hover > td:first-child {
+    box-shadow: inset 3px 0 0 0 var(--accent-cyan);
+}
+
+.dmx-table tbody tr:hover .cell-name,
+.content-area .table tbody tr:hover .cell-name {
+    color: #e9d5ff;
+    font-weight: 600;
+}
+
+.dmx-table tbody tr:hover .badge,
+.content-area .table tbody tr:hover .badge {
+    transform: scale(1.05);
+    transition: transform 0.2s ease;
+}
+
+.dmx-table .cell-name,
+.content-area .table .cell-name {
+    color: var(--text-primary);
+    font-weight: 500;
+    max-width: 220px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .content-area .table thead th,
@@ -495,6 +554,7 @@ body.app-body::before {
     letter-spacing: 0.06em;
     font-weight: 600;
     padding: 0.85rem 1rem;
+    white-space: nowrap;
 }
 
 .content-area .table td,
@@ -503,10 +563,33 @@ body.app-body::before {
     vertical-align: middle;
     border-color: var(--border-subtle);
     font-size: 0.875rem;
+    color: var(--text-primary);
+    background-color: transparent;
 }
 
 .content-area .table-dark {
     --bs-table-bg: transparent;
+}
+
+/* Stock row highlights (no Bootstrap table-warning on tr) */
+.dmx-table tbody tr.row-low-stock td {
+    background-color: rgba(245, 158, 11, 0.06);
+}
+
+.dmx-table tbody tr.row-low-stock:hover td {
+    background-color: rgba(245, 158, 11, 0.18) !important;
+    color: var(--text-primary) !important;
+    box-shadow: inset 3px 0 0 0 #f59e0b !important;
+}
+
+.dmx-table tbody tr.row-out-stock td {
+    background-color: rgba(244, 63, 94, 0.06);
+}
+
+.dmx-table tbody tr.row-out-stock:hover td {
+    background-color: rgba(244, 63, 94, 0.18) !important;
+    color: var(--text-primary) !important;
+    box-shadow: inset 3px 0 0 0 #f43f5e !important;
 }
 
 /* Badges */
@@ -592,12 +675,11 @@ body.app-body::before {
     color: var(--text-muted);
 }
 
-.table-warning {
-    --bs-table-bg: rgba(245, 158, 11, 0.08);
-}
-
-.table-danger {
-    --bs-table-bg: rgba(244, 63, 94, 0.08);
+/* Legacy bootstrap row classes — keep text readable */
+.table-warning > td,
+.table-danger > td {
+    color: var(--text-primary) !important;
+    box-shadow: none !important;
 }
 
 /* Chart panels */

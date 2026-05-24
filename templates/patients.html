@@ -28,13 +28,12 @@
     <div class="panel-body table-responsive p-0">
         <table class="table dmx-table table-hover mb-0">
             <thead>
-                <tr><th>ID</th><th>Name</th><th>Age</th><th>Group</th><th>Hospital</th><th>Requests</th><th>Issues</th><th>Medical History</th></tr>
+                <tr><th>Patient Name</th><th>Age</th><th>Group</th><th>Hospital</th><th>Requests</th><th>Issues</th><th>Medical History</th></tr>
             </thead>
             <tbody>
             {% for p in patients %}
             <tr>
-                <td>{{ p.patient_id }}</td>
-                <td>{{ p.full_name }}</td>
+                <td class="cell-name">{{ p.full_name }}</td>
                 <td>{{ p.age }}</td>
                 <td><span class="badge badge-blood">{{ p.blood_group }}</span></td>
                 <td>{{ p.hospital_name or '-' }}</td>

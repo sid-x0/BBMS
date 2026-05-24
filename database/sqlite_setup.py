@@ -292,24 +292,24 @@ def _seed_data(conn):
     )
 
     patients = [
-        ("Patient One Kumar", 55, "Male", "O+", "9123456701", "Surgery - hip replacement", 1, "2026-04-01"),
-        ("Patient Two Singh", 42, "Female", "A+", "9123456702", "Anemia treatment", 2, "2026-04-05"),
-        ("Patient Three Rao", 38, "Male", "B+", "9123456703", "Accident trauma", 1, "2026-04-10"),
-        ("Patient Four Mehta", 29, "Female", "AB+", "9123456704", "Childbirth complications", 3, "2026-04-12"),
-        ("Patient Five Khan", 61, "Male", "O-", "9123456705", "Cancer chemotherapy", 4, "2026-03-28"),
-        ("Patient Six Joshi", 33, "Female", "A-", "9123456706", "Kidney transplant prep", 2, "2026-04-15"),
-        ("Patient Seven Das", 47, "Male", "B-", "9123456707", "Liver disease", 5, "2026-04-08"),
-        ("Patient Eight Roy", 25, "Female", "O+", "9123456708", "Thalassemia", 1, "2026-02-20"),
-        ("Patient Nine Bose", 52, "Male", "A+", "9123456709", "Heart surgery", 3, "2026-04-18"),
-        ("Patient Ten Pillai", 36, "Female", "B+", "9123456710", "Dengue hemorrhagic fever", 2, "2026-04-20"),
-        ("Patient Eleven Shah", 44, "Male", "AB-", "9123456711", "Emergency surgery", 4, "2026-04-22"),
-        ("Patient Twelve Nair", 58, "Female", "O+", "9123456712", "Diabetes ulcer treatment", 5, "2026-03-15"),
-        ("Patient Thirteen Gupta", 31, "Male", "B+", "9123456713", "Road accident", 1, "2026-05-01"),
-        ("Patient Fourteen Reddy", 27, "Female", "A+", "9123456714", "Sickle cell crisis", 3, "2026-05-05"),
-        ("Patient Fifteen Ali", 49, "Male", "O-", "9123456715", "GI bleeding", 2, "2026-05-08"),
-        ("Patient Sixteen Iyer", 34, "Female", "AB+", "9123456716", "Post-operative care", 4, "2026-05-10"),
-        ("Patient Seventeen Verma", 40, "Male", "A-", "9123456717", "Burn injuries", 5, "2026-05-12"),
-        ("Patient Eighteen Kapoor", 22, "Female", "B-", "9123456718", "Blood disorder", 1, "2026-05-15"),
+        ("Ramesh Kumar", 55, "Male", "O+", "9123456701", "Surgery - hip replacement", 1, "2026-04-01"),
+        ("Simran Singh", 42, "Female", "A+", "9123456702", "Anemia treatment", 2, "2026-04-05"),
+        ("Arun Rao", 38, "Male", "B+", "9123456703", "Accident trauma", 1, "2026-04-10"),
+        ("Kavya Mehta", 29, "Female", "AB+", "9123456704", "Childbirth complications", 3, "2026-04-12"),
+        ("Imran Khan", 61, "Male", "O-", "9123456705", "Cancer chemotherapy", 4, "2026-03-28"),
+        ("Neha Joshi", 33, "Female", "A-", "9123456706", "Kidney transplant prep", 2, "2026-04-15"),
+        ("Prakash Das", 47, "Male", "B-", "9123456707", "Liver disease", 5, "2026-04-08"),
+        ("Ananya Roy", 25, "Female", "O+", "9123456708", "Thalassemia", 1, "2026-02-20"),
+        ("Sunil Bose", 52, "Male", "A+", "9123456709", "Heart surgery", 3, "2026-04-18"),
+        ("Divya Pillai", 36, "Female", "B+", "9123456710", "Dengue hemorrhagic fever", 2, "2026-04-20"),
+        ("Farhan Shah", 44, "Male", "AB-", "9123456711", "Emergency surgery", 4, "2026-04-22"),
+        ("Geeta Nair", 58, "Female", "O+", "9123456712", "Diabetes ulcer treatment", 5, "2026-03-15"),
+        ("Karan Gupta", 31, "Male", "B+", "9123456713", "Road accident", 1, "2026-05-01"),
+        ("Priya Reddy", 27, "Female", "A+", "9123456714", "Sickle cell crisis", 3, "2026-05-05"),
+        ("Yusuf Ali", 49, "Male", "O-", "9123456715", "GI bleeding", 2, "2026-05-08"),
+        ("Shruti Iyer", 34, "Female", "AB+", "9123456716", "Post-operative care", 4, "2026-05-10"),
+        ("Manish Verma", 40, "Male", "A-", "9123456717", "Burn injuries", 5, "2026-05-12"),
+        ("Aditi Kapoor", 22, "Female", "B-", "9123456718", "Blood disorder", 1, "2026-05-15"),
     ]
     conn.executemany(
         """INSERT INTO Patient (full_name, age, gender, blood_group, contact_phone, medical_history, hospital_id, admission_date)
@@ -372,6 +372,56 @@ def init_database():
         conn.executescript(_triggers_sql())
         conn.commit()
         print("SQLite database ready:", DATABASE_PATH)
+    finally:
+        conn.close()
+
+
+# Fixes old sample data names like "Patient One Kumar"
+_PATIENT_NAME_MIGRATION = {
+    "Patient One Kumar": "Ramesh Kumar",
+    "Patient Two Singh": "Simran Singh",
+    "Patient Three Rao": "Arun Rao",
+    "Patient Four Mehta": "Kavya Mehta",
+    "Patient Five Khan": "Imran Khan",
+    "Patient Six Joshi": "Neha Joshi",
+    "Patient Seven Das": "Prakash Das",
+    "Patient Eight Roy": "Ananya Roy",
+    "Patient Nine Bose": "Sunil Bose",
+    "Patient Ten Pillai": "Divya Pillai",
+    "Patient Eleven Shah": "Farhan Shah",
+    "Patient Twelve Nair": "Geeta Nair",
+    "Patient Thirteen Gupta": "Karan Gupta",
+    "Patient Fourteen Reddy": "Priya Reddy",
+    "Patient Fifteen Ali": "Yusuf Ali",
+    "Patient Sixteen Iyer": "Shruti Iyer",
+    "Patient Seventeen Verma": "Manish Verma",
+    "Patient Eighteen Kapoor": "Aditi Kapoor",
+}
+
+
+def migrate_patient_names():
+    """Update legacy numbered patient names in an existing database."""
+    if not os.path.isfile(DATABASE_PATH):
+        return
+    conn = sqlite3.connect(DATABASE_PATH)
+    try:
+        needs_fix = conn.execute(
+            "SELECT 1 FROM Patient WHERE full_name LIKE 'Patient %' LIMIT 1"
+        ).fetchone()
+        if not needs_fix:
+            return
+        rows = conn.execute("SELECT patient_id, full_name FROM Patient").fetchall()
+        updated = False
+        for patient_id, old_name in rows:
+            new_name = _PATIENT_NAME_MIGRATION.get(old_name)
+            if new_name:
+                conn.execute(
+                    "UPDATE Patient SET full_name = ? WHERE patient_id = ?",
+                    (new_name, patient_id),
+                )
+                updated = True
+        if updated:
+            conn.commit()
     finally:
         conn.close()
 

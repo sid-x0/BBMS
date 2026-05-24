@@ -32,7 +32,7 @@
 <div class="panel-card">
     <div class="panel-header">Donation History</div>
     <div class="panel-body table-responsive p-0">
-        <table class="table dmx-table table-striped mb-0">
+        <table class="table dmx-table table-hover mb-0">
             <thead>
                 <tr><th>ID</th><th>Donor</th><th>Blood Bank</th><th>Group</th><th>Units</th><th>Hb</th><th>Date</th></tr>
             </thead>
@@ -40,8 +40,8 @@
             {% for dn in donations %}
             <tr>
                 <td>{{ dn.donation_id }}</td>
-                <td>{{ dn.donor_name }}</td>
-                <td>{{ dn.bank_name }}</td>
+                <td class="cell-name">{{ dn.donor_name }}</td>
+                <td class="cell-name">{{ dn.bank_name }}</td>
                 <td><span class="badge badge-blood">{{ dn.blood_group }}</span></td>
                 <td>{{ dn.units_donated }}</td>
                 <td>{{ dn.hemoglobin_level or '-' }}</td>

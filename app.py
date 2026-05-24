@@ -22,7 +22,7 @@ from db_services import (
     transaction_donation,
     transaction_blood_issue,
 )
-from database.sqlite_setup import init_database, database_exists
+from database.sqlite_setup import init_database, database_exists, migrate_patient_names
 
 app = Flask(__name__)
 app.secret_key = config.SECRET_KEY
@@ -63,6 +63,8 @@ def setup_database_once():
     """Create SQLite database automatically if missing."""
     if not database_exists():
         init_database()
+    else:
+        migrate_patient_names()
 
 
 @app.route("/")
@@ -294,7 +296,7 @@ def requests_page():
     return render_template(
         "requests.html",
         requests=execute_query(sql, params),
-        patients=execute_query("SELECT patient_id, full_name FROM Patient"),
+        patients=execute_query("SELECT patient_id, full_name, blood_group FROM Patient ORDER BY full_name"),
         hospitals=execute_query("SELECT hospital_id, hospital_name FROM Hospital"),
         banks=execute_query("SELECT blood_bank_id, bank_name FROM Blood_Bank"),
         blood_groups=config.BLOOD_GROUPS,
